@@ -262,6 +262,7 @@ genrule {
 
 cc_library_static {
     name: "mesa_glsl",
+    vendor: true,
     host_supported: true,
     generated_headers: [
         "etc2_rgba_stitch_glsl.h",
@@ -290,6 +291,7 @@ cc_library_static {
     ],
     defaults: [
         "mesa_common_defaults",
+        "mesa_gles_defaults",
     ],
     srcs: [
         "opt_if_simplification.cpp",
@@ -360,5 +362,65 @@ cc_library_static {
         "ast_type.cpp",
         "ir.cpp",
         "gl_nir_lower_packed_varyings.c",
+        "gl_nir_link_functions.c",
+    ],
+}
+
+genrule {
+    name: "glsl_parser_cpp",
+    srcs: [
+        "glsl_parser.yy",
+    ],
+    out: [
+        "src/compiler/glsl/glsl_parser.cpp",
+    ],
+    tools: [
+        "bison",
+        "m4",
+    ],
+    cmd: " M4=$(location m4) $(location bison) -Wno-deprecated -o $(location src/compiler/glsl/glsl_parser.cpp) -p _mesa_glsl_ --defines=$(genDir)/src/compiler/glsl/glsl_parser.h $(location glsl_parser.yy)",
+}
+
+cc_library_static {
+    name: "mesa_glsl_parser",
+    vendor: true,
+    host_supported: true,
+    defaults: [
+        "mesa_common_defaults",
+        "mesa_gles_defaults",
+    ],
+    header_libs: [
+        "mesa_nir_headers",
+        "mesa_compiler_headers",
+        "mesa_mesa_headers",
+        "mesa_mapi_headers",
+        "mesa_gallium_headers",
+        "mesa_util_headers",
+    ],
+    local_include_dirs: [
+        ".",
+        "glcpp",
+    ],
+    generated_headers: [
+        "glcpp-parse.ch.h",
+        "glsl_parser",
+        "u_format_gen_header",
+        "builtin_types_header",
+        "ir_expression_operation_header",
+        "ir_expression_operation_strings.h",
+        "ir_expression_operation_constant.h",
+        "nir_builder_opcodes_header",
+        "nir_opcodes_header",
+        "nir_intrinsics_header",
+        "nir_intrinsics_indices_header",
+    ],
+    generated_sources: [
+        "glcpp-parse.ch.c",
+        "glcpp-lex.c",
+        "glsl_parser_cpp",
+        "glsl_lexer_cpp",
+    ],
+    srcs: [
+        "glcpp/pp.c",
     ],
 }
