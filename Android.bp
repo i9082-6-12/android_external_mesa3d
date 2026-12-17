@@ -113,6 +113,26 @@ cc_library_headers {
     visibility: [":__subpackages__"],
 }
 
+cc_defaults {
+    name: "mesa_gles_defaults",
+    cflags: [
+        "-DHAVE_OPENGL=0",
+        "-DHAVE_OPENGL_ES_1=1",
+        "-DHAVE_OPENGL_ES_2=1",
+        "-DBUILDING_MESA",
+        "-DUSE_LIBGLVND=0",
+        "-DGLAPI_EXPORT_PROTO_ENTRY_POINTS=0",
+        "-DHAVE_FUNC_ATTRIBUTE_VISIBILITY",
+        "-DHAVE_ZLIB",
+        "-DHAVE_DRI",
+        "-DHAVE_DRI2",
+        "-DHAVE_DRISW_KMS",
+        "-DHAVE_VC4",
+        "-DTHREAD_SANITIZER=0",
+        "-DUSE_GCC_ATOMIC_BUILTINS",
+    ],
+}
+
 // This needs to be kept in sync with Android.common.mk
 cc_defaults {
     name: "mesa_common_defaults",
@@ -240,6 +260,7 @@ cc_defaults {
         },
         android: {
             cflags: [
+                "-D_GNU_SOURCE",
                 "-DHAVE_REALLOCARRAY",
             ],
         },

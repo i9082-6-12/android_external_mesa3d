@@ -63,3 +63,10 @@ cc_library_headers {
         "mapi",
     ],
 }
+
+filegroup {
+    name: "mesa_glx_libgl_symbols",
+    srcs: [
+        "glx/libgl-symbols.txt",
+    ],
+}
