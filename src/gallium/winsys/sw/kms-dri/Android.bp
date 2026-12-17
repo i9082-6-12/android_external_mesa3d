@@ -1,0 +1,26 @@
+// Copyright (C) 2026 Samsung GT-I9082 Bring-up
+// SPDX-License-Identifier: MIT
+
+package {
+    default_applicable_licenses: ["external_mesa3d_license"],
+}
+
+cc_library_static {
+    name: "mesa_swkmsdri",
+    vendor: true,
+    host_supported: true,
+    defaults: [
+        "mesa_common_defaults",
+    ],
+    header_libs: [
+        "mesa_gallium_headers",
+        "mesa_gallium_auxiliary_headers",
+        "mesa_util_headers",
+    ],
+    generated_headers: [
+        "u_format_gen_header",
+    ],
+    srcs: [
+        "kms_dri_sw_winsys.c",
+    ],
+}

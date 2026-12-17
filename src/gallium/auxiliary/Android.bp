@@ -212,6 +212,7 @@ genrule {
 
 cc_library_static {
     name: "mesa_gallium",
+    vendor: true,
     host_supported: true,
     defaults: [
         "mesa_common_defaults",
@@ -437,6 +438,7 @@ cc_library_static {
         "gallivm/lp_bld_jit_types.c",
         "driver_trace/tr_screen.c",
         "util/u_transfer.c",
+        "renderonly/renderonly.c",
     ],
     static_libs: [
         "mesa_util",

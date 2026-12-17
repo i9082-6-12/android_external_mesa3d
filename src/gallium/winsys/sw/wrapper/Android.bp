@@ -21,6 +21,7 @@ package {
 
 cc_library_static {
     name: "mesa_wsw",
+    vendor: true,
     host_supported: true,
     defaults: [
         "mesa_common_defaults",

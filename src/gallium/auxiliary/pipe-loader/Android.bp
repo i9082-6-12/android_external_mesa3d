@@ -16,6 +16,7 @@
 
 cc_library_static {
     name: "mesa_pipe_loader_static",
+    vendor: true,
     host_supported: true,
     defaults: [
         "mesa_common_defaults",
@@ -32,6 +33,8 @@ cc_library_static {
     ],
     cflags: [
         "-DGALLIUM_STATIC_TARGETS=1",
+        "-DHAVE_DRI",
+        "-DHAVE_DRISW_KMS",
     ],
     srcs: [
         "pipe_loader.c",

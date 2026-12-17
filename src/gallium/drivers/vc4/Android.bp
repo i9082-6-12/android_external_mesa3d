@@ -1,0 +1,135 @@
+// Copyright (C) 2026 Samsung GT-I9082 Bring-up
+// SPDX-License-Identifier: MIT
+
+package {
+    default_applicable_licenses: ["external_mesa3d_license"],
+}
+
+cc_library_static {
+    name: "mesa_vc4_neon",
+    vendor: true,
+    host_supported: true,
+    defaults: [
+        "mesa_common_defaults",
+        "mesa_gles_defaults",
+    ],
+    header_libs: [
+        "mesa_gallium_headers",
+        "mesa_gallium_auxiliary_headers",
+        "mesa_gallium_drivers_headers",
+        "mesa_broadcom_headers",
+        "mesa_nir_headers",
+        "mesa_compiler_headers",
+        "mesa_util_headers",
+    ],
+    generated_headers: [
+        "u_format_gen_header",
+        "v3d_packet_v21_pack_h",
+        "nir_opcodes_header",
+        "nir_builder_opcodes_header",
+        "nir_intrinsics_header",
+        "nir_intrinsics_indices_header",
+        "builtin_types_header",
+    ],
+    cflags: [
+        "-DV3D_BUILD_NEON",
+    ],
+    srcs: [
+        "vc4_tiling_lt.c",
+    ],
+}
+
+cc_library_static {
+    name: "mesa_vc4",
+    vendor: true,
+    host_supported: true,
+    defaults: [
+        "mesa_common_defaults",
+        "mesa_gles_defaults",
+    ],
+    header_libs: [
+        "mesa_gallium_headers",
+        "mesa_gallium_auxiliary_headers",
+        "mesa_gallium_drivers_headers",
+        "mesa_broadcom_headers",
+        "mesa_nir_headers",
+        "mesa_compiler_headers",
+        "mesa_util_headers",
+    ],
+    generated_headers: [
+        "u_format_gen_header",
+        "v3d_packet_v21_pack_h",
+        "v3d_packet_v42_pack_h",
+        "v3d_packet_v71_pack_h",
+        "nir_opcodes_header",
+        "nir_builder_opcodes_header",
+        "nir_intrinsics_header",
+        "nir_intrinsics_indices_header",
+        "builtin_types_header",
+        "ir_expression_operation_header",
+    ],
+    arch: {
+        arm: {
+            cflags: ["-DUSE_ARM_ASM"],
+        },
+    },
+    srcs: [
+        "kernel/vc4_gem.c",
+        "kernel/vc4_render_cl.c",
+        "kernel/vc4_validate.c",
+        "kernel/vc4_validate_shaders.c",
+        "vc4_blit.c",
+        "vc4_bufmgr.c",
+        "vc4_cl.c",
+        "vc4_cl_dump.c",
+        "vc4_context.c",
+        "vc4_draw.c",
+        "vc4_emit.c",
+        "vc4_fence.c",
+        "vc4_formats.c",
+        "vc4_job.c",
+        "vc4_nir_lower_blend.c",
+        "vc4_nir_lower_io.c",
+        "vc4_nir_lower_txf_ms.c",
+        "vc4_opt_algebraic.c",
+        "vc4_opt_constant_folding.c",
+        "vc4_opt_copy_propagation.c",
+        "vc4_opt_dead_code.c",
+        "vc4_opt_peephole_sf.c",
+        "vc4_opt_small_immediates.c",
+        "vc4_opt_vpm.c",
+        "vc4_opt_coalesce_ff_writes.c",
+        "vc4_program.c",
+        "vc4_qir.c",
+        "vc4_qir_emit_uniform_stream_resets.c",
+        "vc4_qir_live_variables.c",
+        "vc4_qir_lower_uniforms.c",
+        "vc4_qir_schedule.c",
+        "vc4_qir_validate.c",
+        "vc4_qpu.c",
+        "vc4_qpu_disasm.c",
+        "vc4_qpu_emit.c",
+        "vc4_qpu_schedule.c",
+        "vc4_qpu_validate.c",
+        "vc4_query.c",
+        "vc4_register_allocate.c",
+        "vc4_reorder_uniforms.c",
+        "vc4_resource.c",
+        "vc4_screen.c",
+        "vc4_simulator.c",
+        "vc4_state.c",
+        "vc4_tiling.c",
+        "vc4_tiling_lt.c",
+        "vc4_uniforms.c",
+    ],
+    static_libs: [
+        "mesa_vc4_neon",
+    ],
+    target: {
+        android: {
+            shared_libs: [
+                "libsync",
+            ],
+        },
+    },
+}
