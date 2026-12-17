@@ -1,0 +1,418 @@
+package {
+    default_applicable_licenses: ["external_mesa3d_license"],
+}
+
+filegroup {
+    name: "mesa_gl_and_es_api_xml",
+    srcs: ["glapi/gen/gl_and_es_API.xml"],
+}
+
+filegroup {
+    name: "mesa_gl_api_xml",
+    srcs: ["glapi/gen/gl_API.xml"],
+}
+
+filegroup {
+    name: "mesa_gl_registry_xml",
+    srcs: ["glapi/registry/gl.xml"],
+}
+
+filegroup {
+    name: "mesa_glapi_xml_py_deps",
+    srcs: [
+        "glapi/gen/*.xml",
+        "glapi/gen/gl_API.dtd",
+        "glapi/gen/apiexec.py",
+        "glapi/gen/gl_XML.py",
+        "glapi/gen/glX_XML.py",
+        "glapi/gen/glX_proto_common.py",
+        "glapi/gen/license.py",
+        "glapi/gen/marshal_XML.py",
+        "glapi/gen/static_data.py",
+        "glapi/gen/typeexpr.py",
+        "new/genCommon.py",
+    ],
+    exclude_srcs: [
+        "glapi/gen/gl_and_es_API.xml",
+        "glapi/gen/gl_API.xml",
+    ],
+}
+
+genrule {
+    name: "shared_glapi_mapi_tmp_h",
+    srcs: [
+        "mapi_abi.py",
+        ":mesa_gl_and_es_api_xml",
+        ":mesa_gl_api_xml",
+        ":mesa_gl_registry_xml",
+        ":mesa_glapi_xml_py_deps",
+        ":mesa_glx_libgl_symbols",
+    ],
+    out: ["shared_glapi_mapi_tmp.h"],
+    export_include_dirs: ["."],
+    cmd: "python3 $(location mapi_abi.py) --printer shared-glapi $(location :mesa_gl_and_es_api_xml) > $(out)",
+}
+
+genrule {
+    name: "es1_glapi_mapi_tmp_h",
+    srcs: [
+        "new/gen_gldispatch_mapi.py",
+        ":mesa_gl_registry_xml",
+        ":mesa_glapi_xml_py_deps",
+        ":mesa_glx_libgl_symbols",
+    ],
+    out: ["es1_glapi_mapi_tmp.h"],
+    export_include_dirs: ["."],
+    cmd: "python3 $(location new/gen_gldispatch_mapi.py) glesv1 $(location :mesa_gl_registry_xml) > $(out)",
+}
+
+genrule {
+    name: "es2_glapi_mapi_tmp_h",
+    srcs: [
+        "new/gen_gldispatch_mapi.py",
+        ":mesa_gl_registry_xml",
+        ":mesa_glapi_xml_py_deps",
+        ":mesa_glx_libgl_symbols",
+    ],
+    out: ["es2_glapi_mapi_tmp.h"],
+    export_include_dirs: ["."],
+    cmd: "python3 $(location new/gen_gldispatch_mapi.py) glesv2 $(location :mesa_gl_registry_xml) > $(out)",
+}
+
+genrule {
+    name: "main_dispatch_h",
+    srcs: [
+        "glapi/gen/gl_table.py",
+        ":mesa_gl_and_es_api_xml",
+        ":mesa_gl_api_xml",
+        ":mesa_gl_registry_xml",
+        ":mesa_glapi_xml_py_deps",
+        ":mesa_glx_libgl_symbols",
+    ],
+    out: ["dispatch.h"],
+    export_include_dirs: ["."],
+    cmd: "python3 $(location glapi/gen/gl_table.py) -f $(location :mesa_gl_and_es_api_xml) -m dispatch > $(out)",
+}
+
+genrule {
+    name: "main_enums_c",
+    srcs: [
+        "glapi/gen/gl_enums.py",
+        ":mesa_gl_registry_xml",
+        ":mesa_glapi_xml_py_deps",
+        ":mesa_glx_libgl_symbols",
+    ],
+    out: ["enums.c"],
+    cmd: "python3 $(location glapi/gen/gl_enums.py) -f $(location :mesa_gl_registry_xml) > $(out)",
+}
+
+genrule {
+    name: "main_api_exec_c",
+    srcs: [
+        "glapi/gen/api_exec_init.py",
+        ":mesa_gl_and_es_api_xml",
+        ":mesa_gl_api_xml",
+        ":mesa_gl_registry_xml",
+        ":mesa_glapi_xml_py_deps",
+        ":mesa_glx_libgl_symbols",
+    ],
+    out: ["api_exec_init.c"],
+    cmd: "python3 $(location glapi/gen/api_exec_init.py) -f $(location :mesa_gl_and_es_api_xml) > $(out)",
+}
+
+genrule {
+    name: "main_api_exec_decl_h",
+    srcs: [
+        "glapi/gen/api_exec_decl_h.py",
+        ":mesa_gl_and_es_api_xml",
+        ":mesa_gl_api_xml",
+        ":mesa_gl_registry_xml",
+        ":mesa_glapi_xml_py_deps",
+        ":mesa_glx_libgl_symbols",
+    ],
+    out: ["api_exec_decl.h"],
+    export_include_dirs: ["."],
+    cmd: "python3 $(location glapi/gen/api_exec_decl_h.py) -f $(location :mesa_gl_and_es_api_xml) > $(out)",
+}
+
+genrule {
+    name: "main_api_save_init_h",
+    srcs: [
+        "glapi/gen/api_save_init_h.py",
+        ":mesa_gl_and_es_api_xml",
+        ":mesa_gl_api_xml",
+        ":mesa_gl_registry_xml",
+        ":mesa_glapi_xml_py_deps",
+        ":mesa_glx_libgl_symbols",
+    ],
+    out: ["api_save_init.h"],
+    export_include_dirs: ["."],
+    cmd: "python3 $(location glapi/gen/api_save_init_h.py) -f $(location :mesa_gl_and_es_api_xml) > $(out)",
+}
+
+genrule {
+    name: "main_api_save_h",
+    srcs: [
+        "glapi/gen/api_save_h.py",
+        ":mesa_gl_and_es_api_xml",
+        ":mesa_gl_api_xml",
+        ":mesa_gl_registry_xml",
+        ":mesa_glapi_xml_py_deps",
+        ":mesa_glx_libgl_symbols",
+    ],
+    out: ["api_save.h"],
+    export_include_dirs: ["."],
+    cmd: "python3 $(location glapi/gen/api_save_h.py) -f $(location :mesa_gl_and_es_api_xml) > $(out)",
+}
+
+genrule {
+    name: "main_api_beginend_init_h",
+    srcs: [
+        "glapi/gen/api_beginend_init_h.py",
+        ":mesa_gl_and_es_api_xml",
+        ":mesa_gl_api_xml",
+        ":mesa_gl_registry_xml",
+        ":mesa_glapi_xml_py_deps",
+        ":mesa_glx_libgl_symbols",
+    ],
+    out: ["api_beginend_init.h"],
+    export_include_dirs: ["."],
+    cmd: "python3 $(location glapi/gen/api_beginend_init_h.py) -f $(location :mesa_gl_and_es_api_xml) > $(out)",
+}
+
+genrule {
+    name: "main_api_hw_select_init_h",
+    srcs: [
+        "glapi/gen/api_hw_select_init_h.py",
+        ":mesa_gl_api_xml",
+        ":mesa_gl_registry_xml",
+        ":mesa_glapi_xml_py_deps",
+        ":mesa_glx_libgl_symbols",
+    ],
+    out: ["api_hw_select_init.h"],
+    export_include_dirs: ["."],
+    cmd: "python3 $(location glapi/gen/api_hw_select_init_h.py) -f $(location :mesa_gl_api_xml) > $(out)",
+}
+
+genrule {
+    name: "main_marshal_generated_h",
+    srcs: [
+        "glapi/gen/marshal_generated_h.py",
+        ":mesa_gl_and_es_api_xml",
+        ":mesa_gl_api_xml",
+        ":mesa_gl_registry_xml",
+        ":mesa_glapi_xml_py_deps",
+        ":mesa_glx_libgl_symbols",
+    ],
+    out: ["marshal_generated.h"],
+    export_include_dirs: ["."],
+    cmd: "python3 $(location glapi/gen/marshal_generated_h.py) $(location :mesa_gl_and_es_api_xml) 4 > $(out)",
+}
+
+genrule {
+    name: "main_unmarshal_table_c",
+    srcs: [
+        "glapi/gen/unmarshal_table_c.py",
+        ":mesa_gl_and_es_api_xml",
+        ":mesa_gl_api_xml",
+        ":mesa_gl_registry_xml",
+        ":mesa_glapi_xml_py_deps",
+        ":mesa_glx_libgl_symbols",
+    ],
+    out: ["unmarshal_table.c"],
+    cmd: "python3 $(location glapi/gen/unmarshal_table_c.py) $(location :mesa_gl_and_es_api_xml) 4 > $(out)",
+}
+
+genrule {
+    name: "main_marshal_generated_0_c",
+    srcs: [
+        "glapi/gen/marshal_generated_c.py",
+        ":mesa_gl_and_es_api_xml",
+        ":mesa_gl_api_xml",
+        ":mesa_gl_registry_xml",
+        ":mesa_glapi_xml_py_deps",
+        ":mesa_glx_libgl_symbols",
+    ],
+    out: ["marshal_generated0.c"],
+    cmd: "python3 $(location glapi/gen/marshal_generated_c.py) $(location :mesa_gl_and_es_api_xml) 0 8 4 > $(out)",
+}
+
+genrule {
+    name: "main_marshal_generated_1_c",
+    srcs: [
+        "glapi/gen/marshal_generated_c.py",
+        ":mesa_gl_and_es_api_xml",
+        ":mesa_gl_api_xml",
+        ":mesa_gl_registry_xml",
+        ":mesa_glapi_xml_py_deps",
+        ":mesa_glx_libgl_symbols",
+    ],
+    out: ["marshal_generated1.c"],
+    cmd: "python3 $(location glapi/gen/marshal_generated_c.py) $(location :mesa_gl_and_es_api_xml) 1 8 4 > $(out)",
+}
+
+genrule {
+    name: "main_marshal_generated_2_c",
+    srcs: [
+        "glapi/gen/marshal_generated_c.py",
+        ":mesa_gl_and_es_api_xml",
+        ":mesa_gl_api_xml",
+        ":mesa_gl_registry_xml",
+        ":mesa_glapi_xml_py_deps",
+        ":mesa_glx_libgl_symbols",
+    ],
+    out: ["marshal_generated2.c"],
+    cmd: "python3 $(location glapi/gen/marshal_generated_c.py) $(location :mesa_gl_and_es_api_xml) 2 8 4 > $(out)",
+}
+
+genrule {
+    name: "main_marshal_generated_3_c",
+    srcs: [
+        "glapi/gen/marshal_generated_c.py",
+        ":mesa_gl_and_es_api_xml",
+        ":mesa_gl_api_xml",
+        ":mesa_gl_registry_xml",
+        ":mesa_glapi_xml_py_deps",
+        ":mesa_glx_libgl_symbols",
+    ],
+    out: ["marshal_generated3.c"],
+    cmd: "python3 $(location glapi/gen/marshal_generated_c.py) $(location :mesa_gl_and_es_api_xml) 3 8 4 > $(out)",
+}
+
+genrule {
+    name: "main_marshal_generated_4_c",
+    srcs: [
+        "glapi/gen/marshal_generated_c.py",
+        ":mesa_gl_and_es_api_xml",
+        ":mesa_gl_api_xml",
+        ":mesa_gl_registry_xml",
+        ":mesa_glapi_xml_py_deps",
+        ":mesa_glx_libgl_symbols",
+    ],
+    out: ["marshal_generated4.c"],
+    cmd: "python3 $(location glapi/gen/marshal_generated_c.py) $(location :mesa_gl_and_es_api_xml) 4 8 4 > $(out)",
+}
+
+genrule {
+    name: "main_marshal_generated_5_c",
+    srcs: [
+        "glapi/gen/marshal_generated_c.py",
+        ":mesa_gl_and_es_api_xml",
+        ":mesa_gl_api_xml",
+        ":mesa_gl_registry_xml",
+        ":mesa_glapi_xml_py_deps",
+        ":mesa_glx_libgl_symbols",
+    ],
+    out: ["marshal_generated5.c"],
+    cmd: "python3 $(location glapi/gen/marshal_generated_c.py) $(location :mesa_gl_and_es_api_xml) 5 8 4 > $(out)",
+}
+
+genrule {
+    name: "main_marshal_generated_6_c",
+    srcs: [
+        "glapi/gen/marshal_generated_c.py",
+        ":mesa_gl_and_es_api_xml",
+        ":mesa_gl_api_xml",
+        ":mesa_gl_registry_xml",
+        ":mesa_glapi_xml_py_deps",
+        ":mesa_glx_libgl_symbols",
+    ],
+    out: ["marshal_generated6.c"],
+    cmd: "python3 $(location glapi/gen/marshal_generated_c.py) $(location :mesa_gl_and_es_api_xml) 6 8 4 > $(out)",
+}
+
+genrule {
+    name: "main_marshal_generated_7_c",
+    srcs: [
+        "glapi/gen/marshal_generated_c.py",
+        ":mesa_gl_and_es_api_xml",
+        ":mesa_gl_api_xml",
+        ":mesa_gl_registry_xml",
+        ":mesa_glapi_xml_py_deps",
+        ":mesa_glx_libgl_symbols",
+    ],
+    out: ["marshal_generated7.c"],
+    cmd: "python3 $(location glapi/gen/marshal_generated_c.py) $(location :mesa_gl_and_es_api_xml) 7 8 4 > $(out)",
+}
+
+cc_library_static {
+    name: "mesa_shared_glapi",
+    vendor: true,
+    defaults: [
+        "mesa_common_defaults",
+        "mesa_gles_defaults",
+    ],
+    header_libs: [
+        "mesa_mapi_headers",
+        "mesa_util_headers",
+    ],
+    generated_headers: [
+        "shared_glapi_mapi_tmp_h",
+    ],
+    cflags: [
+        "-DMAPI_MODE_SHARED_GLAPI",
+    ],
+    srcs: [
+        "shared-glapi/core.c",
+    ],
+}
+
+cc_library_shared {
+    name: "libGLESv1_CM_mesa",
+    vendor: true,
+    relative_install_path: "egl",
+    defaults: [
+        "mesa_common_defaults",
+        "mesa_gles_defaults",
+    ],
+    header_libs: [
+        "mesa_mapi_headers",
+        "mesa_util_headers",
+    ],
+    generated_headers: [
+        "es1_glapi_mapi_tmp_h",
+    ],
+    ldflags: [
+        "-Wl,--gc-sections",
+    ],
+    srcs: [
+        "es1api/libgles1_public.c",
+    ],
+    static_libs: [
+        "mesa_util_c11",
+    ],
+    shared_libs: [
+        "libgallium_dri",
+        "libdrm",
+    ],
+}
+
+cc_library_shared {
+    name: "libGLESv2_mesa",
+    vendor: true,
+    relative_install_path: "egl",
+    defaults: [
+        "mesa_common_defaults",
+        "mesa_gles_defaults",
+    ],
+    header_libs: [
+        "mesa_mapi_headers",
+        "mesa_util_headers",
+    ],
+    generated_headers: [
+        "es2_glapi_mapi_tmp_h",
+    ],
+    ldflags: [
+        "-Wl,--gc-sections",
+    ],
+    srcs: [
+        "es2api/libgles2_public.c",
+    ],
+    static_libs: [
+        "mesa_util_c11",
+    ],
+    shared_libs: [
+        "libgallium_dri",
+        "libdrm",
+    ],
+}
