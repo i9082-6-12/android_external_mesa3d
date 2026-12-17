@@ -1,0 +1,59 @@
+package {
+    default_applicable_licenses: ["external_mesa3d_license"],
+}
+
+cc_library_headers {
+    name: "mesa_dri_headers",
+    vendor: true,
+    export_include_dirs: ["."],
+}
+
+cc_library_static {
+    name: "mesa_dri",
+    vendor: true,
+    defaults: [
+        "mesa_common_defaults",
+        "mesa_gles_defaults",
+    ],
+    header_libs: [
+        "mesa_dri_headers",
+        "mesa_src_headers",
+        "mesa_mesa_headers",
+        "mesa_mapi_headers",
+        "mesa_gallium_headers",
+        "mesa_gallium_auxiliary_headers",
+        "mesa_gallium_drivers_headers",
+        "mesa_nir_headers",
+        "mesa_compiler_headers",
+        "mesa_loader_headers",
+        "mesa_util_headers",
+    ],
+    generated_headers: [
+        "git_sha1_header",
+        "u_format_gen_header",
+        "builtin_types_header",
+        "ir_expression_operation_header",
+        "nir_opcodes_header",
+        "nir_builder_opcodes_header",
+        "nir_intrinsics_header",
+        "nir_intrinsics_indices_header",
+        "main_dispatch_h",
+    ],
+    cflags: [
+        "-DHAVE_DRISW_KMS",
+    ],
+    shared_libs: [
+        "libsync",
+    ],
+    srcs: [
+        "dri_context.c",
+        "dri_drawable.c",
+        "dri_helpers.c",
+        "dri_query_renderer.c",
+        "dri_screen.c",
+        "dri_util.c",
+        "drisw.c",
+        "dri2.c",
+        "kopper_stubs.c",
+    ],
+}

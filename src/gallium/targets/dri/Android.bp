@@ -1,0 +1,85 @@
+package {
+    default_applicable_licenses: ["external_mesa3d_license"],
+}
+
+genrule {
+    name: "mesa_dri_sym",
+    srcs: ["dri.sym.in"],
+    out: ["dri.sym"],
+    cmd: "sed '/@.*@/d' $(in) > $(out)",
+}
+
+cc_library_shared {
+    name: "libgallium_dri",
+    vendor: true,
+    defaults: [
+        "mesa_common_defaults",
+        "mesa_gles_defaults",
+    ],
+    header_libs: [
+        "mesa_dri_headers",
+        "mesa_src_headers",
+        "mesa_mesa_headers",
+        "mesa_mapi_headers",
+        "mesa_gallium_headers",
+        "mesa_gallium_auxiliary_headers",
+        "mesa_gallium_drivers_headers",
+        "mesa_gallium_winsys_headers",
+        "mesa_util_headers",
+    ],
+    generated_headers: [
+        "u_format_gen_header",
+        "git_sha1_header",
+    ],
+    cflags: [
+        "-DGALLIUM_VC4",
+    ],
+    version_script: ":mesa_dri_sym",
+    ldflags: [
+        "-Wl,-Bsymbolic",
+        "-Wl,--gc-sections",
+    ],
+    srcs: [
+        "dri_target.c",
+    ],
+    whole_static_libs: [
+        "mesa_dri",
+        "mesa_shared_glapi",
+    ],
+    static_libs: [
+        "mesa_vc4",
+        "mesa_vc4_neon",
+        "mesa_vc4winsys",
+        "mesa_broadcom_cle",
+        "mesa_broadcom_v3d",
+        "mesa_libmesa",
+        "mesa_gallium",
+        "mesa_pipe_loader_static",
+        "mesa_loader",
+        "mesa_xmlconfig",
+        "mesa_nir",
+        "mesa_glsl",
+        "mesa_glsl_parser",
+        "mesa_compiler",
+        "mesa_spirv",
+        "mesa_util",
+        "mesa_util_format",
+        "mesa_util_c11",
+        "mesa_blake3",
+        "mesa_ws_null",
+        "mesa_wsw",
+        "mesa_swdri",
+        "mesa_swkmsdri",
+        "libexpat",
+        "libz",
+        "libLLVM16_swiftshader",
+        "libperfetto_client_experimental",
+    ],
+    shared_libs: [
+        "libdrm",
+        "libsync",
+        "libzstd",
+        "liblog",
+        "libcutils",
+    ],
+}
