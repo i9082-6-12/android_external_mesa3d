@@ -25,6 +25,7 @@ cc_library_headers {
 
 cc_library_static {
     name: "mesa_loader",
+    vendor: true,
     host_supported: true,
     defaults: [
         "mesa_common_defaults",

@@ -21,6 +21,7 @@ package {
 
 cc_library_static {
     name: "mesa_blake3",
+    vendor: true,
     host_supported: true,
     srcs: [
         "blake3_portable.c",

@@ -39,6 +39,11 @@ filegroup {
     srcs: ["blend.h"],
 }
 
+filegroup {
+    name: "mesa_gen_zipped_xml_file",
+    srcs: ["gen_zipped_xml_file.py"],
+}
+
 python_binary_host {
     name: "xxd_gen",
     main: "xxd.py",
@@ -99,6 +104,7 @@ cc_library_static {
     ],
     generated_headers: [
         "driconf_static_header",
+        "u_format_gen_header",
     ],
     static_libs: [
         "libperfetto_client_experimental",
@@ -177,6 +183,9 @@ cc_library_static {
         "mesa_cache_db.c",
         "mesa_cache_db_multipart.c",
         "xmlconfig.c",
+        "streaming-load-memcpy.c",
+        "texcompress_astc_luts.cpp",
+        "texcompress_astc_luts_wrap.cpp",
     ],
     target: {
         host: {
@@ -200,12 +209,14 @@ cc_library_static {
 
 cc_library_static {
     name: "mesa_xmlconfig",
+    vendor_available: true,
     host_supported: true,
     defaults: [
         "mesa_common_defaults",
     ],
     generated_headers: [
         "driconf_static_header",
+        "u_format_gen_header",
     ],
     header_libs: [
         "mesa_util_headers",
