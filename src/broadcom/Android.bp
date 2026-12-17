@@ -1,0 +1,199 @@
+// Copyright (C) 2026 Samsung GT-I9082 Bring-up
+// SPDX-License-Identifier: MIT
+
+package {
+    default_applicable_licenses: ["external_mesa3d_license"],
+}
+
+cc_library_headers {
+    name: "mesa_broadcom_headers",
+    vendor: true,
+    host_supported: true,
+    export_include_dirs: [
+        ".",
+        "cle",
+    ],
+}
+
+genrule {
+    name: "v3d_packet_v21_pack_h",
+    srcs: [
+        "cle/gen_pack_header.py",
+        "cle/vc4_packet.xml",
+    ],
+    out: [
+        "broadcom/cle/v3d_packet_v21_pack.h",
+    ],
+    export_include_dirs: [
+        ".",
+        "broadcom",
+        "broadcom/cle",
+    ],
+    cmd: "python3 $(location cle/gen_pack_header.py) $(location cle/vc4_packet.xml) 21 > $(location broadcom/cle/v3d_packet_v21_pack.h)",
+}
+
+genrule {
+    name: "v3d_packet_v42_pack_h",
+    srcs: [
+        "cle/gen_pack_header.py",
+        "cle/v3d_packet.xml",
+    ],
+    out: [
+        "broadcom/cle/v3d_packet_v42_pack.h",
+    ],
+    export_include_dirs: [
+        ".",
+        "broadcom",
+        "broadcom/cle",
+    ],
+    cmd: "python3 $(location cle/gen_pack_header.py) $(location cle/v3d_packet.xml) 42 > $(location broadcom/cle/v3d_packet_v42_pack.h)",
+}
+
+genrule {
+    name: "v3d_packet_v71_pack_h",
+    srcs: [
+        "cle/gen_pack_header.py",
+        "cle/v3d_packet.xml",
+    ],
+    out: [
+        "broadcom/cle/v3d_packet_v71_pack.h",
+    ],
+    export_include_dirs: [
+        ".",
+        "broadcom",
+        "broadcom/cle",
+    ],
+    cmd: "python3 $(location cle/gen_pack_header.py) $(location cle/v3d_packet.xml) 71 > $(location broadcom/cle/v3d_packet_v71_pack.h)",
+}
+
+genrule {
+    name: "v3d_xml_h",
+    srcs: [
+        "cle/vc4_packet.xml",
+        "cle/v3d_packet.xml",
+    ],
+    tool_files: [
+        ":mesa_gen_zipped_xml_file",
+    ],
+    out: [
+        "broadcom/cle/v3d_xml.h",
+    ],
+    export_include_dirs: [
+        ".",
+        "broadcom",
+        "broadcom/cle",
+    ],
+    cmd: "python3 $(location :mesa_gen_zipped_xml_file) $(location cle/vc4_packet.xml) $(location cle/v3d_packet.xml) > $(location broadcom/cle/v3d_xml.h)",
+}
+
+cc_library_static {
+    name: "mesa_broadcom_cle",
+    vendor: true,
+    host_supported: true,
+    defaults: [
+        "mesa_common_defaults",
+        "mesa_gles_defaults",
+    ],
+    header_libs: [
+        "mesa_broadcom_headers",
+        "mesa_util_headers",
+    ],
+    generated_headers: [
+        "v3d_xml_h",
+    ],
+    cflags: [
+        "-DWITH_LIBEXPAT=1",
+    ],
+    srcs: [
+        "cle/v3d_decoder.c",
+    ],
+    static_libs: [
+        "libexpat",
+        "libz",
+    ],
+}
+
+cc_library_static {
+    name: "mesa_broadcom_v42",
+    vendor: true,
+    host_supported: true,
+    defaults: [
+        "mesa_common_defaults",
+        "mesa_gles_defaults",
+    ],
+    header_libs: [
+        "mesa_broadcom_headers",
+        "mesa_util_headers",
+    ],
+    generated_headers: [
+        "v3d_packet_v21_pack_h",
+        "v3d_packet_v42_pack_h",
+        "v3d_packet_v71_pack_h",
+    ],
+    cflags: [
+        "-DV3D_VERSION=42",
+    ],
+    srcs: [
+        "clif/v3dx_dump.c",
+    ],
+}
+
+cc_library_static {
+    name: "mesa_broadcom_v71",
+    vendor: true,
+    host_supported: true,
+    defaults: [
+        "mesa_common_defaults",
+        "mesa_gles_defaults",
+    ],
+    header_libs: [
+        "mesa_broadcom_headers",
+        "mesa_util_headers",
+    ],
+    generated_headers: [
+        "v3d_packet_v21_pack_h",
+        "v3d_packet_v42_pack_h",
+        "v3d_packet_v71_pack_h",
+    ],
+    cflags: [
+        "-DV3D_VERSION=71",
+    ],
+    srcs: [
+        "clif/v3dx_dump.c",
+    ],
+}
+
+cc_library_static {
+    name: "mesa_broadcom_v3d",
+    vendor: true,
+    host_supported: true,
+    defaults: [
+        "mesa_common_defaults",
+        "mesa_gles_defaults",
+    ],
+    header_libs: [
+        "mesa_broadcom_headers",
+        "mesa_util_headers",
+        "mesa_nir_headers",
+    ],
+    generated_headers: [
+        "v3d_packet_v21_pack_h",
+        "v3d_packet_v42_pack_h",
+        "v3d_packet_v71_pack_h",
+        "u_format_gen_header",
+    ],
+    cflags: [
+        "-DV3D_BUILD_NEON",
+    ],
+    srcs: [
+        "common/v3d_debug.c",
+        "common/v3d_device_info.c",
+        "common/v3d_tiling.c",
+        "common/v3d_util.c",
+        "clif/clif_dump.c",
+    ],
+    whole_static_libs: [
+        "mesa_broadcom_v42",
+        "mesa_broadcom_v71",
+    ],
+}
